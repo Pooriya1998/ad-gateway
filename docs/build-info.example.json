@@ -1,0 +1,9 @@
+{
+  "sha": "4f1c2d9e8b7a6f5e4d3c2b1a09f8e7d6c5b4a392",
+  "short_sha": "4f1c2d9",
+  "branch": "main",
+  "event": "push",
+  "actor": "kian-sheypoor",
+  "run_number": 42,
+  "deploy_zone": "mhd-1"
+}
