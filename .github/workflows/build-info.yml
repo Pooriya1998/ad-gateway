@@ -1,0 +1,42 @@
+name: Build Info
+on: push
+
+env:
+  DEPLOY_ZONE: thr-1
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_ZONE: thr-2
+    steps:
+      - name: Write build info
+        run: |
+          jq -n \
+          --arg sha "$GITHUB_SHA" \
+          --arg short_sha "${GITHUB_SHA:0:7}" \
+          --arg branch "$GITHUB_REF_NAME" \
+          --arg event "$GITHUB_EVENT_NAME" \
+          --arg actor "$GITHUB_ACTOR" \
+          --argjson run_number "$GITHUB_RUN_NUMBER" \
+          --arg deploy_zone "$DEPLOY_ZONE" \
+          '{sha: $sha, short_sha: $short_sha, branch: $branch, event: $event, actor: $actor, run_number: $run_number, deploy_zone: $deploy_zone}' \
+          > build-info.json
+
+      - name: Smoke check
+        env:
+          DEPLOY_ZONE: thr-canary
+        run: echo "Smoke check in zone $DEPLOY_ZONE"
+
+      - name: Upload build info
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-info
+          path: build-info.json
+        
+
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Announce
+        run: echo "Build $GITHUB_RUN_NUMBER is ready for zone $DEPLOY_ZONE"
